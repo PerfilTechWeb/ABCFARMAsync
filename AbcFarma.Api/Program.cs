@@ -25,7 +25,27 @@ builder.Services.AddHttpClient("AbcFarma", client =>
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new()
+    {
+        Title       = "AbcFarma Sync API",
+        Version     = "v1",
+        Description = """
+            API de sincronização e distribuição da tabela de preços ABC Farma.
+
+            **Fluxo básico:**
+            1. Cadastre as credenciais ABC Farma em `POST /api/configuracoes/credenciais`
+            2. Dispare a sincronização em `POST /api/sync/executar`
+            3. Consulte o histórico em `GET /api/status`
+            4. Clientes externos consultam produtos em `POST /api/catalogo`
+            """
+    });
+
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    c.IncludeXmlComments(xmlPath);
+});
 
 var app = builder.Build();
 

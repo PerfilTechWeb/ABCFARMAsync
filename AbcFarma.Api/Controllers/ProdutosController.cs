@@ -1,21 +1,28 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using AbcFarma.Application.Mappers;
+using AbcFarma.Domain.Interface;
 using AbcFarma.Domain.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using AbcFarma.Domain.Interface;
 
 namespace AbcFarma.Api.Controllers;
 
+/// <summary>
+/// Consulta de produtos sincronizados da tabela ABC Farma.
+/// </summary>
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/produtos")]
+[Tags("Produtos")]
 public class ProdutosController : ControllerBase
 {
     private readonly IProdutoRepository _repo;
     public ProdutosController(IProdutoRepository repo) => _repo = repo;
 
+    /// <summary>
+    /// Retorna a lista paginada de produtos sincronizados.
+    /// </summary>
+    /// <param name="page">Número da página (começa em 1).</param>
+    /// <param name="pageSize">Quantidade de registros por página (máximo 5000).</param>
     [HttpGet]
+    [ProducesResponseType(typeof(object), 200)]
     public async Task<IActionResult> Get(
         [FromQuery] int page     = 1,
         [FromQuery] int pageSize = 1000)
