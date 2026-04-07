@@ -36,7 +36,7 @@ public class AbcFarmaResponse
     public int TotalPaginas { get; set; }
 
     [JsonPropertyName("total_itens")]
-    public string? TotalItens { get; set; }
+    public long? TotalItens { get; set; }
 
     [JsonPropertyName("total_data")]
     public int TotalData { get; set; }
