@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AbcFarma.Domain.Entities;
 
-[Table("PRODUTOS")]
+[Table("TabelaABCFarmaWS")]
 public class Produto
 {
     [Key]

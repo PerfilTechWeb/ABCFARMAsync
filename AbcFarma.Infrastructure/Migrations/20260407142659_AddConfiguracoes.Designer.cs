@@ -3,69 +3,105 @@ using System;
 using AbcFarma.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace AbcFarma.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260406171521_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260407142659_AddConfiguracoes")]
+    partial class AddConfiguracoes
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
-                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+
+            modelBuilder.Entity("AbcFarma.Domain.Entities.Configuracao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<string>("CnpjCpf")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("cnpj_cpf");
+
+                    b.Property<string>("CnpjSh")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("cnpj_sh");
+
+                    b.Property<string>("Senha")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("senha");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("configuracoes");
+                });
 
             modelBuilder.Entity("AbcFarma.Domain.Entities.Produto", b =>
                 {
                     b.Property<decimal>("IdProduto")
-                        .HasColumnType("numeric")
+                        .HasColumnType("decimal(65,30)")
                         .HasColumnName("ID_PRODUTO");
 
                     b.Property<string>("AtcCode")
                         .HasMaxLength(7)
-                        .HasColumnType("character varying(7)")
+                        .HasColumnType("varchar(7)")
                         .HasColumnName("ATC_CODE");
 
                     b.Property<DateTime>("AtualizadoEm")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime(6)")
                         .HasColumnName("ATUALIZADO_EM");
 
                     b.Property<bool?>("Cap")
-                        .HasColumnType("boolean")
+                        .HasColumnType("tinyint(1)")
                         .HasColumnName("CAP");
 
                     b.Property<string>("Cas")
                         .HasMaxLength(90)
-                        .HasColumnType("character varying(90)")
+                        .HasColumnType("varchar(90)")
                         .HasColumnName("CAS");
 
                     b.Property<string>("Cest")
                         .HasMaxLength(9)
-                        .HasColumnType("character varying(9)")
+                        .HasColumnType("varchar(9)")
                         .HasColumnName("CEST");
 
                     b.Property<string>("ClasseTerapeutica")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("varchar(100)")
                         .HasColumnName("CLASSE_TERAPEUTICA");
 
                     b.Property<string>("Composicao")
                         .HasMaxLength(254)
-                        .HasColumnType("character varying(254)")
+                        .HasColumnType("varchar(254)")
                         .HasColumnName("COMPOSICAO");
 
                     b.Property<bool?>("Confaz87")
-                        .HasColumnType("boolean")
+                        .HasColumnType("tinyint(1)")
                         .HasColumnName("CONFAZ_87");
 
                     b.Property<DateOnly?>("DataVigencia")
@@ -74,37 +110,37 @@ namespace AbcFarma.Infrastructure.Migrations
 
                     b.Property<string>("Dcb")
                         .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
+                        .HasColumnType("varchar(240)")
                         .HasColumnName("DCB");
 
                     b.Property<string>("Descricao")
                         .HasMaxLength(45)
-                        .HasColumnType("character varying(45)")
+                        .HasColumnType("varchar(45)")
                         .HasColumnName("DESCRICAO");
 
                     b.Property<string>("DescricaoLista")
                         .HasMaxLength(15)
-                        .HasColumnType("character varying(15)")
+                        .HasColumnType("varchar(15)")
                         .HasColumnName("DESCRICAO_LISTA");
 
                     b.Property<string>("DescricaoRegimePreco")
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
+                        .HasColumnType("varchar(30)")
                         .HasColumnName("DESCRICAO_REGIME_PRECO");
 
                     b.Property<string>("DescricaoTipoProduto")
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("varchar(20)")
                         .HasColumnName("DESCRICAO_TIPO_PRODUTO");
 
                     b.Property<string>("Ean")
                         .HasMaxLength(13)
-                        .HasColumnType("character varying(13)")
+                        .HasColumnType("varchar(13)")
                         .HasColumnName("EAN");
 
                     b.Property<string>("Ggrem")
                         .HasMaxLength(15)
-                        .HasColumnType("character varying(15)")
+                        .HasColumnType("varchar(15)")
                         .HasColumnName("GGREM");
 
                     b.Property<decimal?>("IdFabricante")
@@ -113,41 +149,41 @@ namespace AbcFarma.Infrastructure.Migrations
 
                     b.Property<string>("IdLcct")
                         .HasMaxLength(1)
-                        .HasColumnType("character varying(1)")
+                        .HasColumnType("varchar(1)")
                         .HasColumnName("ID_LCCT");
 
                     b.Property<string>("IdRegimePreco")
                         .HasMaxLength(1)
-                        .HasColumnType("character varying(1)")
+                        .HasColumnType("varchar(1)")
                         .HasColumnName("ID_REGIME_PRECO");
 
                     b.Property<string>("IdTarja")
                         .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
+                        .HasColumnType("varchar(2)")
                         .HasColumnName("ID_TARJA");
 
                     b.Property<string>("IdTipoProduto")
                         .HasMaxLength(1)
-                        .HasColumnType("character varying(1)")
+                        .HasColumnType("varchar(1)")
                         .HasColumnName("ID_TIPO_PRODUTO");
 
                     b.Property<string>("Ncm")
                         .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
+                        .HasColumnType("varchar(10)")
                         .HasColumnName("NCM");
 
                     b.Property<string>("Nome")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
+                        .HasColumnType("varchar(50)")
                         .HasColumnName("NOME");
 
                     b.Property<string>("NomeFabricante")
                         .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
+                        .HasColumnType("varchar(30)")
                         .HasColumnName("NOME_FABRICANTE");
 
                     b.Property<bool?>("Novo")
-                        .HasColumnType("boolean")
+                        .HasColumnType("tinyint(1)")
                         .HasColumnName("NOVO");
 
                     b.Property<decimal?>("PercentualIpi")
@@ -308,12 +344,12 @@ namespace AbcFarma.Infrastructure.Migrations
 
                     b.Property<string>("Portaria344_98")
                         .HasMaxLength(2)
-                        .HasColumnType("character varying(2)")
+                        .HasColumnType("varchar(2)")
                         .HasColumnName("PORTARIA_344_98");
 
                     b.Property<string>("ProdutoReferencia")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
+                        .HasColumnType("varchar(50)")
                         .HasColumnName("PRODUTO_REFERENCIA");
 
                     b.Property<decimal?>("QtdEmbalagem")
@@ -322,17 +358,17 @@ namespace AbcFarma.Infrastructure.Migrations
 
                     b.Property<string>("RegistroAnvisa")
                         .HasMaxLength(13)
-                        .HasColumnType("character varying(13)")
+                        .HasColumnType("varchar(13)")
                         .HasColumnName("REGISTRO_ANVISA");
 
                     b.Property<string>("TissTuss")
                         .HasMaxLength(8)
-                        .HasColumnType("character varying(8)")
+                        .HasColumnType("varchar(8)")
                         .HasColumnName("TISS_TUSS");
 
                     b.Property<string>("VariacaoPreco")
                         .HasMaxLength(1)
-                        .HasColumnType("character varying(1)")
+                        .HasColumnType("varchar(1)")
                         .HasColumnName("VARIACAO_PRECO");
 
                     b.HasKey("IdProduto");
@@ -344,41 +380,41 @@ namespace AbcFarma.Infrastructure.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("int")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime?>("FinalizadoEm")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime(6)")
                         .HasColumnName("finalizado_em");
 
                     b.Property<DateTime>("IniciadoEm")
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("datetime(6)")
                         .HasColumnName("iniciado_em");
 
                     b.Property<string>("IniciadoPor")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("varchar(100)")
                         .HasColumnName("iniciado_por");
 
                     b.Property<string>("MensagemErro")
                         .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
+                        .HasColumnType("varchar(1000)")
                         .HasColumnName("mensagem_erro");
 
                     b.Property<int?>("PaginasConsumidas")
-                        .HasColumnType("integer")
+                        .HasColumnType("int")
                         .HasColumnName("paginas_consumidas");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("varchar(20)")
                         .HasColumnName("status");
 
                     b.Property<int?>("TotalProdutos")
-                        .HasColumnType("integer")
+                        .HasColumnType("int")
                         .HasColumnName("total_produtos");
 
                     b.HasKey("Id");

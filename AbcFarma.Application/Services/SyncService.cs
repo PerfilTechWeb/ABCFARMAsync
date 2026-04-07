@@ -3,37 +3,96 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using AbcFarma.Application.DTOs;
 using AbcFarma.Application.Mappers;
 using AbcFarma.Domain.Entities;
+using AbcFarma.Domain.Interface;
 using AbcFarma.Domain.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using AbcFarma.Domain.Interface;
 
 namespace AbcFarma.Application.Services;
 
 public class SyncService
 {
-    private readonly IHttpClientFactory   _httpFactory;
-    private readonly IProdutoRepository   _produtos;
-    private readonly ISyncLogRepository   _logs;
-    private readonly IConfiguration       _config;
-    private readonly ILogger<SyncService> _logger;
+    private readonly IHttpClientFactory      _httpFactory;
+    private readonly IProdutoRepository      _produtos;
+    private readonly ISyncLogRepository      _logs;
+    private readonly IConfiguracaoRepository _configuracoes;
+    private readonly IConfiguration          _config;
+    private readonly ILogger<SyncService>    _logger;
+
+    private static readonly JsonSerializerOptions _jsonOptions = new()
+    {
+        NumberHandling = JsonNumberHandling.AllowReadingFromString
+    };
 
     public SyncService(
-        IHttpClientFactory   httpFactory,
-        IProdutoRepository   produtos,
-        ISyncLogRepository   logs,
-        IConfiguration       config,
-        ILogger<SyncService> logger)
+        IHttpClientFactory      httpFactory,
+        IProdutoRepository      produtos,
+        ISyncLogRepository      logs,
+        IConfiguracaoRepository configuracoes,
+        IConfiguration          config,
+        ILogger<SyncService>    logger)
     {
-        _httpFactory = httpFactory;
-        _produtos    = produtos;
-        _logs        = logs;
-        _config      = config;
-        _logger      = logger;
+        _httpFactory   = httpFactory;
+        _produtos      = produtos;
+        _logs          = logs;
+        _configuracoes = configuracoes;
+        _config        = config;
+        _logger        = logger;
+    }
+
+    public async Task<SyncResultDto> ExecutarTesteAsync(string iniciadoPor)
+    {
+        var log = await _logs.CreateAsync(new SyncLog
+        {
+            IniciadoPor = iniciadoPor,
+            Status      = "Em andamento"
+        });
+
+        var exemploUrl = _config["AbcFarma:ExemploUrl"]
+                         ?? "https://webserviceabcfarma.org.br/webservice/exemplo/2025";
+
+        try
+        {
+            var client  = _httpFactory.CreateClient("AbcFarma");
+            var json    = await client.GetStringAsync(exemploUrl);
+            var payload = JsonSerializer.Deserialize<AbcFarmaResponse>(json, _jsonOptions)
+                          ?? throw new Exception("Resposta inválida do endpoint de exemplo.");
+
+            if (json.Contains("\"status\":\"error\""))
+                throw new Exception($"ABC Farma retornou erro: {json}");
+
+            var entidades = payload.Data.Select(ProdutoMapper.ToEntity).ToList();
+            await _produtos.UpsertBatchAsync(entidades);
+
+            log.Status            = "Sucesso";
+            log.TotalProdutos     = entidades.Count;
+            log.PaginasConsumidas = 1;
+            log.FinalizadoEm      = DateTime.UtcNow;
+
+            _logger.LogInformation("Teste concluído: {Total} produtos importados do endpoint de exemplo.", entidades.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Erro durante sincronização de teste");
+            log.Status       = "Erro";
+            log.MensagemErro = ex.Message[..Math.Min(ex.Message.Length, 1000)];
+            log.FinalizadoEm = DateTime.UtcNow;
+        }
+        finally
+        {
+            await _logs.UpdateAsync(log);
+        }
+
+        return new SyncResultDto(
+            log.Id, log.Status, log.TotalProdutos,
+            log.PaginasConsumidas, log.IniciadoEm,
+            log.FinalizadoEm, log.MensagemErro
+        );
     }
 
     public async Task<SyncResultDto> ExecutarAsync(string iniciadoPor)
@@ -44,19 +103,19 @@ public class SyncService
             Status      = "Em andamento"
         });
 
-        var cnpjCpf = _config["AbcFarma:CnpjCpf"]!;
-        var senha   = _config["AbcFarma:Senha"]!;
-        var cnpjSh  = _config["AbcFarma:CnpjSh"]!;
-        var baseUrl = _config["AbcFarma:BaseUrl"]!;
-
-        int totalProdutos    = 0;
-        int paginasConsumidas = 0;
-
         try
         {
-            var client      = _httpFactory.CreateClient("AbcFarma");
-            int pagina      = 1;
+            var cred = await _configuracoes.GetAsync()
+                       ?? throw new Exception("Credenciais não configuradas. Acesse /api/configuracoes/credenciais para configurar.");
+
+            var baseUrl = _config["AbcFarma:BaseUrl"]
+                          ?? "https://webserviceabcfarma.org.br/webservice/";
+
+            var client       = _httpFactory.CreateClient("AbcFarma");
+            int pagina       = 1;
             int totalPaginas = 1;
+            int totalProdutos    = 0;
+            int paginasConsumidas = 0;
 
             while (pagina <= totalPaginas)
             {
@@ -64,9 +123,9 @@ public class SyncService
 
                 var form = new FormUrlEncodedContent(new Dictionary<string, string>
                 {
-                    ["cnpj_cpf"] = cnpjCpf,
-                    ["senha"]    = senha,
-                    ["cnpj_sh"]  = cnpjSh,
+                    ["cnpj_cpf"] = cred.CnpjCpf,
+                    ["senha"]    = cred.Senha,
+                    ["cnpj_sh"]  = cred.CnpjSh,
                     ["pagina"]   = pagina.ToString()
                 });
 
@@ -74,7 +133,7 @@ public class SyncService
                 response.EnsureSuccessStatusCode();
 
                 var json    = await response.Content.ReadAsStringAsync();
-                var payload = JsonSerializer.Deserialize<AbcFarmaResponse>(json)
+                var payload = JsonSerializer.Deserialize<AbcFarmaResponse>(json, _jsonOptions)
                               ?? throw new Exception("Resposta inválida da ABC Farma.");
 
                 if (json.Contains("\"status\":\"error\""))
@@ -85,8 +144,8 @@ public class SyncService
                 var entidades = payload.Data.Select(ProdutoMapper.ToEntity).ToList();
                 await _produtos.UpsertBatchAsync(entidades);
 
-                totalProdutos    += entidades.Count;
-                paginasConsumidas = pagina;
+                totalProdutos     += entidades.Count;
+                paginasConsumidas  = pagina;
                 pagina++;
             }
 

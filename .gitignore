@@ -56,3 +56,6 @@ appsettings.Production.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Configurações locais com credenciais
+appsettings.Development.json

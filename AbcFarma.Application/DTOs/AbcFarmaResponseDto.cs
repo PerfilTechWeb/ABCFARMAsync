@@ -6,7 +6,7 @@ namespace AbcFarma.Application.DTOs;
 public class AbcFarmaResponse
 {
     [JsonPropertyName("pagina")]
-    public string? Pagina { get; set; }
+    public int? Pagina { get; set; }
 
     [JsonPropertyName("limit")]
     public string? Limit { get; set; }
