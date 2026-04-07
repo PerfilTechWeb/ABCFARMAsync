@@ -1,7 +1,28 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace AbcFarma.Application.DTOs;
+
+/// <summary>
+/// Converter que aceita tanto um array JSON quanto qualquer valor não-array (null, string "null", etc.)
+/// retornando uma lista vazia nesses casos.
+/// </summary>
+public class FlexibleListConverter<T> : JsonConverter<List<T>>
+{
+    public override List<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.StartArray)
+            return JsonSerializer.Deserialize<List<T>>(ref reader, options) ?? new();
+
+        // Qualquer outro tipo (string, null, object) — consome o token e retorna vazio
+        reader.Skip();
+        return new();
+    }
+
+    public override void Write(Utf8JsonWriter writer, List<T> value, JsonSerializerOptions options)
+        => JsonSerializer.Serialize(writer, value, options);
+}
 
 public class AbcFarmaResponse
 {
@@ -21,6 +42,7 @@ public class AbcFarmaResponse
     public int TotalData { get; set; }
 
     [JsonPropertyName("data")]
+    [JsonConverter(typeof(FlexibleListConverter<AbcFarmaItemJson>))]
     public List<AbcFarmaItemJson> Data { get; set; } = new();
 }
 

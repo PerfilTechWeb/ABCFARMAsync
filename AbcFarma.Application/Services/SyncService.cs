@@ -58,13 +58,14 @@ public class SyncService
 
         try
         {
-            var client  = _httpFactory.CreateClient("AbcFarma");
-            var json    = await client.GetStringAsync(exemploUrl);
+            var client = _httpFactory.CreateClient("AbcFarma");
+            var json   = await client.GetStringAsync(exemploUrl);
+
+            if (json.Contains("\"status\":\"error\"") || json.Contains("\"status\": \"error\""))
+                throw new Exception($"ABC Farma retornou erro: {json}");
+
             var payload = JsonSerializer.Deserialize<AbcFarmaResponse>(json, _jsonOptions)
                           ?? throw new Exception("Resposta inválida do endpoint de exemplo.");
-
-            if (json.Contains("\"status\":\"error\""))
-                throw new Exception($"ABC Farma retornou erro: {json}");
 
             var entidades = payload.Data.Select(ProdutoMapper.ToEntity).ToList();
             await _produtos.UpsertBatchAsync(entidades);
@@ -132,12 +133,13 @@ public class SyncService
                 var response = await client.PostAsync(baseUrl, form);
                 response.EnsureSuccessStatusCode();
 
-                var json    = await response.Content.ReadAsStringAsync();
+                var json = await response.Content.ReadAsStringAsync();
+
+                if (json.Contains("\"status\":\"error\"") || json.Contains("\"status\": \"error\""))
+                    throw new Exception($"ABC Farma retornou erro: {json}");
+
                 var payload = JsonSerializer.Deserialize<AbcFarmaResponse>(json, _jsonOptions)
                               ?? throw new Exception("Resposta inválida da ABC Farma.");
-
-                if (json.Contains("\"status\":\"error\""))
-                    throw new Exception($"ABC Farma retornou erro: {json}");
 
                 totalPaginas = payload.TotalPaginas;
 
