@@ -1,4 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+LABEL cache-bust=1
 WORKDIR /src
 
 COPY AbcFarma.Sync.sln .
