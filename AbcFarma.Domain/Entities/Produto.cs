@@ -9,7 +9,7 @@ public class Produto
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
-    [Column("ID_PRODUTO")]
+    [Column("ID_PRODUTO", TypeName = "decimal(9,0)")]
     public decimal IdProduto { get; set; }
 
     [Column("EAN")][MaxLength(13)]

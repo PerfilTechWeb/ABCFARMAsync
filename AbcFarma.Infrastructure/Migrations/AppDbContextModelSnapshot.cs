@@ -95,7 +95,7 @@ namespace AbcFarma.Infrastructure.Migrations
             modelBuilder.Entity("AbcFarma.Domain.Entities.Produto", b =>
                 {
                     b.Property<decimal>("IdProduto")
-                        .HasColumnType("decimal(65,30)")
+                        .HasColumnType("decimal(9,0)")
                         .HasColumnName("ID_PRODUTO");
 
                     b.Property<string>("AtcCode")
