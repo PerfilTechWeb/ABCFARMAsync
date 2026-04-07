@@ -12,26 +12,35 @@ namespace AbcFarma.Api.Controllers;
 public class SyncController : ControllerBase
 {
     private readonly SyncService _sync;
-    public SyncController(SyncService sync) => _sync = sync;
+    private readonly IServiceScopeFactory _scopeFactory;
+
+    public SyncController(SyncService sync, IServiceScopeFactory scopeFactory)
+    {
+        _sync         = sync;
+        _scopeFactory = scopeFactory;
+    }
 
     /// <summary>
-    /// Executa a sincronização completa com o Webservice ABC Farma.
-    /// Busca todos os produtos paginados e salva no banco de dados.
-    /// As credenciais devem estar cadastradas previamente em <c>POST /api/configuracoes/credenciais</c>.
+    /// Dispara a sincronização completa em background e retorna imediatamente.
+    /// Acompanhe o progresso em <c>GET /api/status</c>.
     /// </summary>
     /// <remarks>
-    /// A operação pode levar vários minutos dependendo do volume de dados.
+    /// A operação roda em background e pode levar vários minutos.
     /// Consome uma das 6 chamadas mensais disponíveis na API ABC Farma.
+    /// As credenciais devem estar cadastradas em <c>POST /api/configuracoes/credenciais</c>.
     /// </remarks>
     [HttpPost("executar")]
-    [ProducesResponseType(typeof(object), 200)]
-    [ProducesResponseType(typeof(object), 500)]
-    public async Task<IActionResult> Executar([FromQuery] string admin = "admin")
+    [ProducesResponseType(typeof(object), 202)]
+    public IActionResult Executar([FromQuery] string admin = "admin")
     {
-        var resultado = await _sync.ExecutarAsync(admin);
-        return resultado.Status == "Sucesso"
-            ? Ok(resultado)
-            : StatusCode(500, resultado);
+        _ = Task.Run(async () =>
+        {
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var syncService = scope.ServiceProvider.GetRequiredService<SyncService>();
+            await syncService.ExecutarAsync(admin);
+        });
+
+        return Accepted(new { mensagem = "Sincronização iniciada em background. Acompanhe em GET /api/status." });
     }
 
     /// <summary>
