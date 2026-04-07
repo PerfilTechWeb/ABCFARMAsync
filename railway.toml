@@ -1,0 +1,8 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "dotnet AbcFarma.Api.dll"
+
+[nixpacks]
+buildCommand = "dotnet publish AbcFarma.Api/AbcFarma.Api.csproj -c Release -o out"
