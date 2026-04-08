@@ -16,12 +16,18 @@ builder.Services.AddScoped<IProdutoRepository, ProdutoRepository>();
 builder.Services.AddScoped<ISyncLogRepository, SyncLogRepository>();
 builder.Services.AddScoped<IConfiguracaoRepository, ConfiguracaoRepository>();
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Services.AddScoped<ISyncAlteracaoRepository, SyncAlteracaoRepository>();
 builder.Services.AddScoped<SyncService>();
 
 builder.Services.AddHttpClient("AbcFarma", client =>
 {
     client.Timeout = TimeSpan.FromMinutes(10);
 });
+
+builder.Services.AddCors(opt => opt.AddDefaultPolicy(p =>
+    p.WithOrigins("https://abcfarmafront.vercel.app")
+     .AllowAnyHeader()
+     .AllowAnyMethod()));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -56,6 +62,7 @@ using (var scope = app.Services.CreateScope())
     await AbcFarma.Infrastructure.Data.DbSeeder.SeedAsync(db);
 }
 
+app.UseCors();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.MapControllers();

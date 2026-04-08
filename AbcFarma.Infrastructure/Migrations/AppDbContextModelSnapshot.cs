@@ -407,6 +407,44 @@ namespace AbcFarma.Infrastructure.Migrations
                     b.ToTable("TabelaABCFarmaWS");
                 });
 
+            modelBuilder.Entity("AbcFarma.Domain.Entities.SyncAlteracao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Alteracoes")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("alteracoes");
+
+                    b.Property<decimal>("IdProduto")
+                        .HasColumnType("decimal(9,0)")
+                        .HasColumnName("id_produto");
+
+                    b.Property<string>("NomeProduto")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("nome_produto");
+
+                    b.Property<int>("SyncId")
+                        .HasColumnType("int")
+                        .HasColumnName("sync_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("tipo");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("sync_alteracoes");
+                });
+
             modelBuilder.Entity("AbcFarma.Domain.Entities.SyncLog", b =>
                 {
                     b.Property<int>("Id")

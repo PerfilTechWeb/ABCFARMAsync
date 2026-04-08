@@ -7,10 +7,11 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    public DbSet<Produto>       Produtos       { get; set; }
-    public DbSet<SyncLog>       SyncLogs       { get; set; }
-    public DbSet<Configuracao>  Configuracoes  { get; set; }
-    public DbSet<Cliente>       Clientes       { get; set; }
+    public DbSet<Produto>          Produtos          { get; set; }
+    public DbSet<SyncLog>          SyncLogs          { get; set; }
+    public DbSet<Configuracao>     Configuracoes     { get; set; }
+    public DbSet<Cliente>          Clientes          { get; set; }
+    public DbSet<SyncAlteracao>    SyncAlteracoes    { get; set; }
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
