@@ -77,7 +77,7 @@ public static class ProdutoMapper
     };
 
     public static ProdutoDto ToDto(Produto e) => new(
-        e.IdProduto, e.Ean, e.RegistroAnvisa, e.Ean, e.Nome, e.Descricao, e.Composicao,
+        e.IdProduto, e.Ean, e.RegistroAnvisa, e.Ggrem, e.Nome, e.Descricao, e.Composicao,
         e.QtdEmbalagem,
         e.Pf20, e.Pmc20, e.Pf18, e.Pmc18, e.Pf17, e.Pmc17, e.Pf17_5, e.Pmc17_5,
         e.Pf12, e.Pmc12, e.Pf0, e.Pmc0,
