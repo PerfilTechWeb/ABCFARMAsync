@@ -33,6 +33,8 @@ public class CatalogoController : ControllerBase
     ///
     /// **Autenticação:** envie o campo <c>cnpj_cpf</c> no corpo da requisição.
     /// O cliente deve estar previamente cadastrado em <c>POST /api/clientes</c>.
+    /// O CNPJ/CPF é normalizado automaticamente — pode ser enviado com ou sem pontuação.
+    /// Exemplos aceitos: <c>34.881.401/0001-10</c> ou <c>34881401000110</c>.
     ///
     /// **Paginação:** cada página retorna até 1000 produtos. Use o campo <c>pagina</c> para navegar.
     /// </remarks>

@@ -12,8 +12,14 @@ public class ClienteRepository : IClienteRepository
     private readonly AppDbContext _db;
     public ClienteRepository(AppDbContext db) => _db = db;
 
-    public async Task<Cliente?> AutenticarAsync(string cnpjCpf) =>
-        await _db.Clientes.FirstOrDefaultAsync(c => c.CnpjCpf == cnpjCpf && c.Ativo);
+    private static string Normalizar(string v) => System.Text.RegularExpressions.Regex.Replace(v, @"\D", "");
+
+    public async Task<Cliente?> AutenticarAsync(string cnpjCpf)
+    {
+        var normalizado = Normalizar(cnpjCpf);
+        var clientes = await _db.Clientes.Where(c => c.Ativo).ToListAsync();
+        return clientes.FirstOrDefault(c => Normalizar(c.CnpjCpf) == normalizado);
+    }
 
     public async Task<Cliente> CriarAsync(Cliente cliente)
     {
